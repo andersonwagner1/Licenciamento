@@ -1,0 +1,68 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+
+# Compilação e artefatos
+/target/
+/build/
+/out/
+*.class
+*.jar
+*.war
+*.ear
+*.properties
+application.properties
+*.csv
+*.zip
+*.rar
+java/ImportaLicenciamento/arquivo.csv
+# Logs
+*.log
+
+# IDEs (Eclipse, IntelliJ, VS Code)
+.settings/
+.project
+.classpath
+.factorypath
+.idea/
+*.iml
+*.iws
+.vscode/
+
+# Arquivos de sistema e temporários
+.DS_Store
+Thumbs.db
+temp/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+src/main/resources/application.properties
+src/main/resources/application.properties

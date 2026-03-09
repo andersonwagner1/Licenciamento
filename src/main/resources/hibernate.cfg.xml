@@ -1,0 +1,20 @@
+<hibernate-configuration>
+  <session-factory>
+    <property name="hibernate.connection.driver_class">oracle.jdbc.driver.OracleDriver</property>
+    <property name="hibernate.connection.url">jdbc:oracle:thin:@10.1.2.94:1521:SIAP</property>
+    <property name="hibernate.connection.username">mobilepmd</property>
+    <property name="hibernate.connection.password">mobilepmd2016</property>
+    <property name="hibernate.dialect">org.hibernate.dialect.Oracle12cDialect</property>
+    <property name="show_sql">true</property>
+    <property name="hbm2ddl.auto">update</property>
+
+    <!-- Adiciona a estratégia de snake_case -->
+<property name="hibernate.physical_naming_strategy">br.com.prefeitura.licenciamento.config.SnakeCasePhysicalNamingStrategy</property>
+
+    <mapping class="br.com.prefeitura.licenciamento.model.ProtocoloLicenciamento" />
+     <mapping class="br.com.prefeitura.licenciamento.model.JucespCnaeProcesso" />
+     <mapping class="br.com.prefeitura.licenciamento.model.JucespCnaeProcessoId" />
+     <mapping class="br.com.prefeitura.licenciamento.model.Cnae" />
+     
+  </session-factory>
+</hibernate-configuration>
