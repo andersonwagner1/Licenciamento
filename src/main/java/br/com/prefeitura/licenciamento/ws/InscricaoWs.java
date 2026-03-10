@@ -18,7 +18,7 @@ public class InscricaoWs {
 		
 		
 		String razoSocial = retorno.getSdtDadoscadastraisempresas().getRazaoSocial();
-		String nomeFantasia = retorno.getSdtDadoscadastraisempresas().getNomeFantasia();
+		String nomeFantasia = retorno.getSdtDadoscadastraisempresas().getNomeFantasia().isEmpty() ? razoSocial : retorno.getSdtDadoscadastraisempresas().getNomeFantasia();
 		Long numero = retorno.getSdtDadoscadastraisempresas().getInscricaoMunicipal();
 		String[] dados ={razoSocial, nomeFantasia,numero.toString()};
 		return dados;

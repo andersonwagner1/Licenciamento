@@ -39,11 +39,14 @@ public class ApiCadastroProcesso extends ApiCallSolar {
 		do{
 			
 			String tituloAssunto = "[Sistema] RENOVACAO LICENÇA SANITÁRIA - PESSOA JURÍDICA (ESTABELECIMENTO)\n";
-			String codigoAssunto = "3325";//"20";//HOMOLOGACAO COD: "3325";
+			String codigoAssunto = "3325";//HOMOLOGAÇÃO
+			//String codigoAssunto = "20";//PRODUÇÃO
+			
 			
 			if(registroNovo){
 				tituloAssunto = "[Sistema] LICENÇA SANITÁRIA - PESSOA JURÍDICA (ESTABELECIMENTO)\n";
-				codigoAssunto = "3333";//"21";//HOMOLOGACAO COD: "3333";
+				codigoAssunto = "3333"; //homologação
+				//codigoAssunto = "21";//PRODUÇÃO;
 			}
 			
 			

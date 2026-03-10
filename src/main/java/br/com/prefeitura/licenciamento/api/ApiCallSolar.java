@@ -65,7 +65,10 @@ public class ApiCallSolar {
         
         connection.setRequestMethod(request);
         connection.setRequestProperty("Authorization", "Bearer " + AUTH_TOKEN);
-        connection.setRequestProperty("Content-Type", "application/json");
+        //connection.setRequestProperty("Content-Type", "application/json");
+		connection.setRequestProperty("Content-Type", "application/json; utf-8");
+		connection.setRequestProperty("Accept", "application/json");
+		
 
         // Apenas define saída para POST, PUT e DELETE
         if (!request.equals("GET")) {
@@ -89,11 +92,14 @@ public class ApiCallSolar {
     private StringBuilder executarPostPutDelete(Map<String, Object> params, String tipo) {
         try {
             HttpURLConnection connection = conectar(tipo);
+
             
             String requestBody = new ObjectMapper().writeValueAsString(params);
             System.out.println("Executando: " + requestBody);
             try (OutputStream outputStream = connection.getOutputStream()) {
-                outputStream.write(requestBody.getBytes());
+                outputStream.write(requestBody.getBytes("utf-8"));
+			   //byte[] input = jsonBody.getBytes("utf-8");
+    			//outputStream.write(input, 0, input.length);
             }
 
             return obterResposta(connection);

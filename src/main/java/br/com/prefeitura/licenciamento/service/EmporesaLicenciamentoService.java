@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -239,13 +240,19 @@ public class EmporesaLicenciamentoService {
   			for(JucespCnaeProcesso t : protocoloJucespCnaeRepository.listarCnaesAltoRisco(dto.getIdSolicitacaoLicenca().toString())){
   				DtoProcessoCnae altoRisco = new DtoProcessoCnae();
   				altoRisco.setCdCnae(t.getId().getCdCnae());
-  				altoRisco.setIcAcao(t.getIcTipoAcao());
-  				Cnae cnae = cnaeRespoCnaeRepository.findById(t.getId().getCdCnae()).get();
-  				if(cnae == null){
-  					altoRisco.setDsCnae("CNAE NÃO REGISTRADO NA TABELA DE JUCESP_CNAE");
-  				}else{
-  					altoRisco.setDsCnae(cnae.getDsDescricao());
-  				}
+  				altoRisco.setIcAcao(t.getIcTipoAcao());				
+				Optional<Cnae> ts = cnaeRespoCnaeRepository.findById(t.getId().getCdCnae());				
+				if(ts.isPresent()){
+					altoRisco.setDsCnae(ts.get().getDsDescricao());
+				}else{
+					altoRisco.setDsCnae("CNAE NÃO REGISTRADO NA TABELA DE JUCESP_CNAE - " + t.getId().getCdCnae());
+				}
+  				//Cnae cnae = cnaeRespoCnaeRepository.findById(t.getId().getCdCnae()).get();
+  				//if(cnae == null){
+  					
+  				//}else{
+  					
+  				//}
   				
   				altoRisco.setNumeroProcesso(t.getDsNumeroProcesso());
   				lsitaCnesAltoRisco.add(altoRisco);

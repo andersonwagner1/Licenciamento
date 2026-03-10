@@ -67,6 +67,7 @@ public class LicenciamentoMain {
     /** Executa toda a rotina principal */
     public void executar() throws SQLException, IOException, InterruptedException {
         realizarCargaCnae(); // metodo para realizar a alteração da sistuação do cnae 
+        System.out.println("fINALIZADO");
         //cadastrarProcesso(); // realizar o cadastro automtiaco LEMBREAR DE MARCAR COMO TRUE O CADASTRAR_PROCESSO_ELETRONICO
     }
     
