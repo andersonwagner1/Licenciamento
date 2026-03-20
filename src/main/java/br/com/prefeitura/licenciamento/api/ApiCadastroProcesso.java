@@ -65,7 +65,7 @@ public class ApiCadastroProcesso extends ApiCallSolar {
     		params.put("flCadastroForaFilaTrabalho", "N");
     		params.put("interessados", listaInteressados);
     		params.put("sgOrgaoUnidadeAbertura", "PMDI");
-    		params.put("sgUnidadeAbertura", "SEPLAGE-2"); //gp-1 para teste //SS-421 PARA PRODUÇÃO
+    		params.put("sgUnidadeAbertura", "SS-412"); //gp-1 para teste //SS-421 PARA PRODUÇÃO
 
     		response = executar(params, "POST");
     		
@@ -75,11 +75,34 @@ public class ApiCadastroProcesso extends ApiCallSolar {
     		}
     		
     		//System.out.println(response.toString()); // para visualizar o script
-    		
-    		if(i == 5){
-    			System.out.println("Houve 5 tentativa para cadastrar o processo, tente subir manualmente");
-    			System.out.println(response.toString());
+
+			boolean teveErro = response.toString().contains("error");
+
+			if (!teveErro) {
+    			System.out.println("Sucesso ao cadastrar na tentativa " + i + "/5");
+    			return processarResposta(response);
+			}
+
+			// Se chegou aqui, é porque houve erro. Vamos tratar as tentativas:
+			if (i < 5) {
+    			System.out.println("Erro ao tentar cadastrar, tentando novamente " + i + " de 5");
+    			Thread.sleep(2000); 
+			} else {
+    			// Caso seja a última tentativa (i == 5)
+    			System.out.println("Houve 5 tentativas para cadastrar o processo. Tente subir manualmente.");
+    			System.out.println("Detalhes do erro: " + response.toString());
     			return null;
+			}
+    		
+    		/*if(i == 5){
+				if(response.toString().contains("error")){
+    			System.out.println("Houve 5 tentativa para cadastrar o processo, tente subir manualmente");
+    			System.out.println(response.toString());	
+				return null;
+				}else{
+					return processarResposta(response);
+				}
+    			
     		}else{
     			if(response.toString().contains("error")){
     				System.out.println("erro ao tentar cadastrar no solar, tentando novamente " + i +" de 5");
@@ -87,7 +110,8 @@ public class ApiCadastroProcesso extends ApiCallSolar {
     			}else{
     				System.out.println("Sucesso ao cadastrar na tentativa " + i +"/5");
     			}
-    		}
+    		}*/
+			
     		i++;
     		
 		}while(response.toString().contains("error") == true);

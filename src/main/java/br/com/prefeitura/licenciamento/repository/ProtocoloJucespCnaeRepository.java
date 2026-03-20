@@ -13,10 +13,11 @@ import br.com.prefeitura.licenciamento.model.JucespCnaeProcessoId;
 @Repository
 public abstract interface ProtocoloJucespCnaeRepository extends JpaRepository<JucespCnaeProcesso, JucespCnaeProcessoId>{
 	
-	@Query(value = "select x from JucespCnaeProcesso x where x.id.dsProtocoloJucesp = :idLicenciamento"  )
-	public List<JucespCnaeProcesso> listarCnaesAltoRisco(@Param("idLicenciamento") String idLicenciamento);
+	@Query(value = "select x from JucespCnaeProcesso x where x.id.dsProtocoloJucesp = :idLicenciamento AND x.dsNumeroProcesso IS NULL"  )
+	public List<JucespCnaeProcesso> listarCnaesAltoRiscoParaRealizarCarga(@Param("idLicenciamento") String idLicenciamento);
 			
-	
+	@Query(value = "select x from JucespCnaeProcesso x where x.id.dsProtocoloJucesp = :idLicenciamento"  )
+	public List<JucespCnaeProcesso> listarCnaesAltoRiscoMostraTabela(@Param("idLicenciamento") String idLicenciamento);
 	
 	
 }

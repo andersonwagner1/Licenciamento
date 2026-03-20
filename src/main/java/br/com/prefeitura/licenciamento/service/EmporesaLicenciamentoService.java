@@ -64,7 +64,7 @@ public class EmporesaLicenciamentoService {
 	}
  	
 	public String enviarProtocolo(Integer idLicenca) throws ProcessoNaoEncontradoException, JsonParseException, JsonMappingException, IOException, InterruptedException {
-		List<JucespCnaeProcesso> listarCnaes = protocoloJucespCnaeRepository.listarCnaesAltoRisco(idLicenca.toString());
+		List<JucespCnaeProcesso> listarCnaes = protocoloJucespCnaeRepository.listarCnaesAltoRiscoParaRealizarCarga(idLicenca.toString());
 		
 		
         ApiCadastroProcesso api = new ApiCadastroProcesso();
@@ -78,10 +78,14 @@ public class EmporesaLicenciamentoService {
             SolicitacaoLicencaDto solicitacao = mapper.readValue(protocolo.getJson(), SolicitacaoLicencaDto.class);
 
             String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCnpj());
+			if(dadosExtras[0].isEmpty() && dadosExtras[1].isEmpty()){
+				throw new ProcessoNaoEncontradoException("Empresa não foi cadastrado no sistema VRE");
+			}
+			
             Cnae cnae = cnaeRespoCnaeRepository.findById(processo.getId().getCdCnae()).get();
 
             String[] numeroProcesso = api.cadastrarProcessoVigilancia(
-            		processo.getIcTipoAcao() == ETipoAcao.INCLUSAO,
+            		processo.getIcTipoAcao() == ETipoAcao.LICENCIADO,
                     solicitacao.getProtocoloViabilidade(),
                     montarEnderecoViabilidade(solicitacao),
                     solicitacao.getCnpj(),
@@ -93,9 +97,12 @@ public class EmporesaLicenciamentoService {
                     );
 
             if ("CADASTRAR".equals(numeroProcesso[0])) {
-                cadastrarInteressados(protocolo.getJson());
+                boolean sucesso = cadastrarInteressados(protocolo.getJson());
+				if(!sucesso){
+					return "falha ao cadastrar interessado";
+				}
                 numeroProcesso = api.cadastrarProcessoVigilancia(
-                		processo.getIcTipoAcao() == ETipoAcao.INCLUSAO,
+                		processo.getIcTipoAcao() == ETipoAcao.LICENCIADO,
                         solicitacao.getProtocoloViabilidade(),
                         montarEnderecoViabilidade(solicitacao),
                         solicitacao.getCnpj(),
@@ -121,7 +128,7 @@ public class EmporesaLicenciamentoService {
 	}
 	
 	 /** Cadastra interessados com base em JSON */
-    private void cadastrarInteressados(String json) throws IOException, InterruptedException {
+    private boolean cadastrarInteressados(String json) throws IOException, InterruptedException {
         ApiCadastroInteressado api = new ApiCadastroInteressado();
         InscricaoWs ws = new InscricaoWs();
         ObjectMapper mapper = new ObjectMapper();
@@ -129,7 +136,7 @@ public class EmporesaLicenciamentoService {
         SolicitacaoLicencaDto solicitacao = mapper.readValue(json, SolicitacaoLicencaDto.class);
         String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCnpj());
 
-        api.cadastrarInteressado(solicitacao, dadosExtras);
+        return api.cadastrarInteressado(solicitacao, dadosExtras);
     }
 	
 	  private String montarEnderecoViabilidade(SolicitacaoLicencaDto solicitacao) {
@@ -237,7 +244,7 @@ public class EmporesaLicenciamentoService {
 			//JucespCnaeProcessoId pt = new JucespCnaeProcessoId();
   			
   			List<DtoProcessoCnae> lsitaCnesAltoRisco = new ArrayList<DtoProcessoCnae>();
-  			for(JucespCnaeProcesso t : protocoloJucespCnaeRepository.listarCnaesAltoRisco(dto.getIdSolicitacaoLicenca().toString())){
+  			for(JucespCnaeProcesso t : protocoloJucespCnaeRepository.listarCnaesAltoRiscoMostraTabela(dto.getIdSolicitacaoLicenca().toString())){
   				DtoProcessoCnae altoRisco = new DtoProcessoCnae();
   				altoRisco.setCdCnae(t.getId().getCdCnae());
   				altoRisco.setIcAcao(t.getIcTipoAcao());				

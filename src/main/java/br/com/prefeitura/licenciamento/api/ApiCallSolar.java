@@ -59,7 +59,30 @@ public class ApiCallSolar {
         }
     }
 
-    private HttpURLConnection conectar(String request) throws IOException {
+	private HttpURLConnection conectar(String request) throws IOException {
+    URL url = new URL(apiUrl);
+    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+    
+    // Configurações de Resiliência
+    connection.setConnectTimeout(15000); 
+    connection.setReadTimeout(60000);
+    
+    connection.setRequestMethod(request);
+    connection.setRequestProperty("Authorization", "Bearer " + AUTH_TOKEN);
+    connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+    connection.setRequestProperty("Accept", "application/json");
+    
+    // Melhora a compatibilidade com o pool de conexões
+    connection.setRequestProperty("Connection", "close"); 
+
+    if (!request.equalsIgnoreCase("GET")) {
+        connection.setDoOutput(true);
+    }
+
+    return connection;
+}
+
+   /*  private HttpURLConnection conectar(String request) throws IOException {
         URL url = new URL(apiUrl);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         
@@ -76,7 +99,7 @@ public class ApiCallSolar {
         }
 
         return connection;
-    }
+    }*/
     
     protected StringBuilder executar(Map<String, Object> params) {
         return executar(params, "POST");

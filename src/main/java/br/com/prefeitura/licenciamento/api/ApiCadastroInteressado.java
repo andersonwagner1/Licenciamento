@@ -50,13 +50,13 @@ public class ApiCadastroInteressado extends ApiCallSolar {
         
     }
 
-    public String cadastrarInteressado(Map<String, Object> params) throws IOException, InterruptedException {
+    private String cadastrarInteressado(Map<String, Object> params) throws IOException, InterruptedException {
         StringBuilder response = new StringBuilder();
         int tentativas = 1;
 
         do {
            response = executar(params, "POST");
-
+            System.out.println(response);
             if (tentativas == 5) {
                 System.out.println("Houve 5 tentativas para cadastrar o interessado. Verifique manualmente.");
                 System.out.println(response);
@@ -78,7 +78,7 @@ public class ApiCadastroInteressado extends ApiCallSolar {
         }
     }
 
-	public void cadastrarInteressado(SolicitacaoLicencaDto e, String[] dadosExtras) throws IOException, InterruptedException {
+	public boolean cadastrarInteressado(SolicitacaoLicencaDto e, String[] dadosExtras) throws IOException, InterruptedException {
 
 		 String[] partes = e.getSolicitante().getEmail().split("\\|");
 		 String email = partes[0];
@@ -118,8 +118,10 @@ public class ApiCadastroInteressado extends ApiCallSolar {
 		String resposta = cadastrarInteressado(params);
         if(resposta.equals("No content to map due to end-of-input")){
         	System.out.println("Resposta final: " + resposta);
+            return false;
         }else{
-        	System.out.println("Falha em realizar o cadastro de interessados: " + resposta);        	
+        	System.out.println("Falha em realizar o cadastro de interessados: " + resposta); 
+            return true;       	
         }
 
 	}
