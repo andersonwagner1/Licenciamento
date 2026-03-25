@@ -165,7 +165,7 @@ public class LicenciamentoMain {
         api.cadastrarInteressado(solicitacao, dadosExtras);
     }
 
-    /** Cadastra processos para CNAEs de alto risco 
+    /** Cadastra processos para CNAEs de alto risco */
     private boolean cadastrarProcesso() throws IOException, InterruptedException {
         GravarBanco banco = new GravarBanco();
         ApiCadastroProcesso api = new ApiCadastroProcesso();
@@ -238,18 +238,18 @@ public class LicenciamentoMain {
         }
         return false;
     }
-*/
+
     /** Monta o endereço completo da viabilidade */
-  /*   private String montarEnderecoViabilidade(SolicitacaoLicencaDto solicitacao) {
+     private String montarEnderecoViabilidade(SolicitacaoLicencaDto solicitacao) {
         return solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getTipoLogradouro().getDescricao() + " " +
                solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getLogradouro() + ", " +
                solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getNumero() + " - " +
                solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getBairro() + " " +
                solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getMunicipio().getDescricao();
-    }*/
+    }
 
     /** Obtém CNAE existente ou cria novo caso não encontrado */
-   /* private Cnae obterOuCriarCnae(GravarBanco banco, SolicitacaoLicencaDto solicitacao, String cdCnae) {
+    private Cnae obterOuCriarCnae(GravarBanco banco, SolicitacaoLicencaDto solicitacao, String cdCnae) {
         Cnae cnae = banco.consultarCnaePorId(cdCnae);
         if (cnae == null) {
             for (CnaeDto dto : solicitacao.getEstabelecimento().getCnaes()) {
@@ -263,7 +263,7 @@ public class LicenciamentoMain {
             }
         }
         return cnae != null ? cnae : banco.consultarCnaePorId(cdCnae);
-    }*/
+    }
 
 	
 }

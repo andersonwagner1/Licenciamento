@@ -3,7 +3,6 @@ package br.com.prefeitura.licenciamento.service;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,6 +31,7 @@ import br.com.prefeitura.licenciamento.ws.InscricaoWs;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 
 @Service 
 public class EmporesaLicenciamentoService {
@@ -81,7 +81,7 @@ public class EmporesaLicenciamentoService {
 			if(dadosExtras[0].isEmpty() && dadosExtras[1].isEmpty()){
 				throw new ProcessoNaoEncontradoException("Empresa não foi cadastrado no sistema VRE");
 			}
-			
+
             Cnae cnae = cnaeRespoCnaeRepository.findById(processo.getId().getCdCnae()).get();
 
             String[] numeroProcesso = api.cadastrarProcessoVigilancia(

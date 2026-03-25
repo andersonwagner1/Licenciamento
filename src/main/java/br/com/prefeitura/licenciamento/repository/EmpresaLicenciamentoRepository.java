@@ -1,5 +1,7 @@
 package br.com.prefeitura.licenciamento.repository;
 
+import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -34,5 +36,10 @@ public abstract interface EmpresaLicenciamentoRepository extends JpaRepository<P
 	
 	@Query(value = "select x from ProtocoloLicenciamento x where dtFiltro between CAST(:dtInicial as timestamp) and CAST(:dtFinal as timestamp) and x.icSituacao in ('CONCLUIDO','TEM_ALTO_RISCO')")
 	public List<ProtocoloLicenciamento> listarProtocolosQueTemAltoRisco(@Param("dtInicial") Date dtInicial, @Param("dtFinal") Date dtFinal);
+
+
+	@Query("SELECT MAX(x.dtRegistrado) FROM ProtocoloLicenciamento x")
+	Timestamp buscarDataMaxima();
+
 
 }

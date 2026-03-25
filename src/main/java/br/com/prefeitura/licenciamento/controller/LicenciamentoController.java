@@ -119,7 +119,7 @@ public class LicenciamentoController {
 	        							Object[] o = new Object[16];
 	        							o[0] = d.getIdSolicitacaoLicenca();
 	        							o[1] = d.getRazaoSocial();	        		
-	        							o[2] = d.getDto().getCnpj();
+	        							o[2] = " " + d.getDto().getCnpj();
 	        							o[3] = t.getNumeroProtocolo();
 	        							o[4] = c.getCodigo();
 	        							o[5] = c.getDescricao();
@@ -160,11 +160,11 @@ public class LicenciamentoController {
 	    public void generateCsv(List<Object[]> data, String filePath) {
 	        
 	        // Define o separador CSV
-	        String separator = ";"; 
+	        String separator = "|"; 
 	        
 	        // Define o cabeçalho do arquivo CSV
 	        // É importante que o cabeçalho corresponda à ordem dos índices do seu array.
-	        String header = "ID_SOLICITACAO;RAZAO_SOCIAL;CNPJ;PROTOCOLO;CODIGO_CNAE;DESCRICAO_CNAE;PRINCIPAL;EXERCIDA_LOCAL;SELECIONADA_LICENCA;RISCO;CODIGO_ORGAO1;CODIGO_ORGAO2;DATA_PROTOCOLO;DETALHE_LICENCA;AREA_IMOVEL;AREA_ESTABELECIMENTO";
+	        String header = "ID_SOLICITACAO|RAZAO_SOCIAL|CNPJ|PROTOCOLO|CODIGO_CNAE|DESCRICAO_CNAE|PRINCIPAL|EXERCIDA_LOCAL|SELECIONADA_LICENCA|RISCO|CODIGO_ORGAO1|CODIGO_ORGAO2|DATA_PROTOCOLO|DETALHE_LICENCA|AREA_IMOVEL|AREA_ESTABELECIMENTO";
 
 	        try (PrintWriter writer = new PrintWriter(new FileWriter(filePath))) {
 	            

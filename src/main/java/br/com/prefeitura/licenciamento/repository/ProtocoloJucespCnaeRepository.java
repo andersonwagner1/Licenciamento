@@ -18,6 +18,10 @@ public abstract interface ProtocoloJucespCnaeRepository extends JpaRepository<Ju
 			
 	@Query(value = "select x from JucespCnaeProcesso x where x.id.dsProtocoloJucesp = :idLicenciamento"  )
 	public List<JucespCnaeProcesso> listarCnaesAltoRiscoMostraTabela(@Param("idLicenciamento") String idLicenciamento);
+
+
+	
+
 	
 	
 }
