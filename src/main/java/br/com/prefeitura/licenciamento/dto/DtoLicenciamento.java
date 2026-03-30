@@ -10,18 +10,18 @@ public class DtoLicenciamento {
 	private Long idSolicitacaoLicenca;
 	private String icSituacao;
 
-	private List<LicencaDto> vigilancia;
+	private List<LicencaEntity> vigilancia;
 
-	private List<LicencaDto> meioAmbiente;
+	private List<LicencaEntity> meioAmbiente;
 
-	private SolicitacaoLicencaDto dto;
+	private SolicitacaoLicencaDTO dto;
 
 	private List<DtoProcessoCnae> listaCnaes;
 	
 	
 	public DtoLicenciamento(){
-		vigilancia = new ArrayList<LicencaDto>();
-		LicencaDto e = new LicencaDto();
+		vigilancia = new ArrayList<LicencaEntity>();
+		LicencaEntity e = new LicencaEntity();
 		e.setNumeroProtocolo("ESTES");
 		vigilancia.add(e);
 		addCnaes("tESTE");
@@ -36,27 +36,27 @@ public class DtoLicenciamento {
 		this.numeroProtocolo = numeroProtocolo;
 	}
 
-	public SolicitacaoLicencaDto getDto() {
+	public SolicitacaoLicencaDTO getDto() {
 		return dto;
 	}
 
-	public void setDto(SolicitacaoLicencaDto dto) {
+	public void setDto(SolicitacaoLicencaDTO dto) {
 		this.dto = dto;
 	}
 
-	public List<LicencaDto> getMeioAmbiente() {
+	public List<LicencaEntity> getMeioAmbiente() {
 		return meioAmbiente;
 	}
 
-	public void setMeioAmbiente(List<LicencaDto> meioAmbiente) {
+	public void setMeioAmbiente(List<LicencaEntity> meioAmbiente) {
 		this.meioAmbiente = meioAmbiente;
 	}
 
-	public List<LicencaDto> getVigilancia() {
+	public List<LicencaEntity> getVigilancia() {
 		return vigilancia;
 	}
 
-	public void setVigilancia(List<LicencaDto> vigilancia) {
+	public void setVigilancia(List<LicencaEntity> vigilancia) {
 		this.vigilancia = vigilancia;
 	}
 

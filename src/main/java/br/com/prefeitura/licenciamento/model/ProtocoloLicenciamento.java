@@ -2,8 +2,7 @@ package br.com.prefeitura.licenciamento.model;
 
 import java.util.Date;
 
-
-
+import br.com.prefeitura.licenciamento.main.ESituacao;
 import br.com.prefeitura.licenciamento.main.ETipoAcao;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +14,7 @@ import jakarta.persistence.Table;
 
 
 @Entity
-@Table(name="JUCESP_LICENCIAMENTO")
+@Table(name="JUCESP_NOVA_LICENCIAMENTO")
 public class ProtocoloLicenciamento {
 
 	@Id
@@ -39,7 +38,8 @@ public class ProtocoloLicenciamento {
 	@Column(name = "nr_Inscricao") 
 	private Long nrInscricao;
 	@Column(name = "ic_Situacao") 
-	private String icSituacao; // AGUARDAR
+	@Enumerated(EnumType.STRING)
+	private ESituacao icSituacao; // AGUARDAR
 	
 	@Lob
 	@Column(name = "ds_Observacao") 
@@ -84,11 +84,11 @@ public class ProtocoloLicenciamento {
 		this.nrInscricao = nrInscricao;
 	}
 
-	public String getIcSituacao() {
+	public ESituacao getIcSituacao() {
 		return icSituacao;
 	}
 
-	public void setIcSituacao(String icSituacao) {
+	public void setIcSituacao(ESituacao icSituacao) {
 		this.icSituacao = icSituacao;
 	}
 

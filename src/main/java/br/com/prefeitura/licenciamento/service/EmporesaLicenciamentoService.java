@@ -12,15 +12,18 @@ import org.springframework.stereotype.Service;
 import br.com.prefeitura.licenciamento.api.ApiCadastroInteressado;
 import br.com.prefeitura.licenciamento.api.ApiCadastroProcesso;
 import br.com.prefeitura.licenciamento.dao.CnaeDao;
-import br.com.prefeitura.licenciamento.dto.CnaeDto;
+import br.com.prefeitura.licenciamento.dto.Cnae;
 import br.com.prefeitura.licenciamento.dto.DtoFiltro;
 import br.com.prefeitura.licenciamento.dto.DtoLicenciamento;
 import br.com.prefeitura.licenciamento.dto.DtoProcessoCnae;
-import br.com.prefeitura.licenciamento.dto.LicencaDto;
-import br.com.prefeitura.licenciamento.dto.SolicitacaoLicencaDto;
+import br.com.prefeitura.licenciamento.dto.LicencaEntity;
+
+import br.com.prefeitura.licenciamento.dto.SolicitacaoLicencaDTO;
+
 import br.com.prefeitura.licenciamento.exception.ProcessoNaoEncontradoException;
+import br.com.prefeitura.licenciamento.main.ESituacao;
 import br.com.prefeitura.licenciamento.main.ETipoAcao;
-import br.com.prefeitura.licenciamento.model.Cnae;
+
 import br.com.prefeitura.licenciamento.model.JucespCnaeProcesso;
 import br.com.prefeitura.licenciamento.model.ProtocoloLicenciamento;
 import br.com.prefeitura.licenciamento.repository.CnaeRepository;
@@ -29,8 +32,12 @@ import br.com.prefeitura.licenciamento.repository.ProtocoloJucespCnaeRepository;
 import br.com.prefeitura.licenciamento.ws.InscricaoWs;
 
 import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.cfg.CoercionAction;
+import com.fasterxml.jackson.databind.cfg.CoercionInputShape;
+import com.fasterxml.jackson.databind.type.LogicalType;
 
 
 @Service 
@@ -75,20 +82,21 @@ public class EmporesaLicenciamentoService {
         ProtocoloLicenciamento protocolo = empresaLicenciamentoRepository.findById(idLicenca).get();
         for (JucespCnaeProcesso processo : listarCnaes) {
             
-            SolicitacaoLicencaDto solicitacao = mapper.readValue(protocolo.getJson(), SolicitacaoLicencaDto.class);
+            SolicitacaoLicencaDTO solicitacao = mapper.readValue(protocolo.getJson(), SolicitacaoLicencaDTO.class);
+			
 
-            String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCnpj());
+            String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCNPJ());
 			if(dadosExtras[0].isEmpty() && dadosExtras[1].isEmpty()){
 				throw new ProcessoNaoEncontradoException("Empresa não foi cadastrado no sistema VRE");
 			}
 
-            Cnae cnae = cnaeRespoCnaeRepository.findById(processo.getId().getCdCnae()).get();
+            br.com.prefeitura.licenciamento.model.Cnae cnae = cnaeRespoCnaeRepository.findById(processo.getId().getCdCnae()).get();
 
             String[] numeroProcesso = api.cadastrarProcessoVigilancia(
             		processo.getIcTipoAcao() == ETipoAcao.LICENCIADO,
                     solicitacao.getProtocoloViabilidade(),
                     montarEnderecoViabilidade(solicitacao),
-                    solicitacao.getCnpj(),
+                    solicitacao.getCNPJ(),
                     dadosExtras[2],
                     cnae.getCdCnae(),
                     cnae.getDsDescricao(),
@@ -105,7 +113,7 @@ public class EmporesaLicenciamentoService {
                 		processo.getIcTipoAcao() == ETipoAcao.LICENCIADO,
                         solicitacao.getProtocoloViabilidade(),
                         montarEnderecoViabilidade(solicitacao),
-                        solicitacao.getCnpj(),
+                        solicitacao.getCNPJ(),
                         dadosExtras[2],
                         cnae.getCdCnae(),
                         cnae.getDsDescricao(),
@@ -121,7 +129,7 @@ public class EmporesaLicenciamentoService {
            
         }
         
-        protocolo.setIcSituacao("CONCLUIDO");
+        protocolo.setIcSituacao(ESituacao.CONCLUIDO);
         empresaLicenciamentoRepository.save(protocolo);
         return "Sucesso";
         		
@@ -133,18 +141,18 @@ public class EmporesaLicenciamentoService {
         InscricaoWs ws = new InscricaoWs();
         ObjectMapper mapper = new ObjectMapper();
 
-        SolicitacaoLicencaDto solicitacao = mapper.readValue(json, SolicitacaoLicencaDto.class);
-        String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCnpj());
+        SolicitacaoLicencaDTO solicitacao = mapper.readValue(json, SolicitacaoLicencaDTO.class);
+        String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCNPJ());
 
         return api.cadastrarInteressado(solicitacao, dadosExtras);
     }
 	
-	  private String montarEnderecoViabilidade(SolicitacaoLicencaDto solicitacao) {
-	        return solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getTipoLogradouro().getDescricao() + " " +
-	               solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getLogradouro() + ", " +
-	               solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getNumero() + " - " +
-	               solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getBairro() + " " +
-	               solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getMunicipio().getDescricao();
+	  private String montarEnderecoViabilidade(SolicitacaoLicencaDTO solicitacao) {
+	        return solicitacao.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getTipoLogradouro().getDescricao() + " " +
+	               solicitacao.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getLogradouro() + ", " +
+	               solicitacao.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getNumero() + " - " +
+	               solicitacao.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getBairro() + " " +
+	               solicitacao.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getMunicipio().getDescricao();
 	    }
 	  
 	  
@@ -239,7 +247,7 @@ public class EmporesaLicenciamentoService {
 			dto.setRazaoSocial(p.getDsRazaoSocial());
 			dto.setDto(converterParaDto(p.getJson()));
 			dto.setIdSolicitacaoLicenca(p.getId().longValue());
-			dto.setIcSituacao(p.getIcSituacao());
+			dto.setIcSituacao(p.getIcSituacao().toString());
 			
 			//JucespCnaeProcessoId pt = new JucespCnaeProcessoId();
   			
@@ -248,7 +256,7 @@ public class EmporesaLicenciamentoService {
   				DtoProcessoCnae altoRisco = new DtoProcessoCnae();
   				altoRisco.setCdCnae(t.getId().getCdCnae());
   				altoRisco.setIcAcao(t.getIcTipoAcao());				
-				Optional<Cnae> ts = cnaeRespoCnaeRepository.findById(t.getId().getCdCnae());				
+				Optional<br.com.prefeitura.licenciamento.model.Cnae> ts = cnaeRespoCnaeRepository.findById(t.getId().getCdCnae());				
 				if(ts.isPresent()){
 					altoRisco.setDsCnae(ts.get().getDsDescricao());
 				}else{
@@ -268,12 +276,12 @@ public class EmporesaLicenciamentoService {
   		
   			dto.setListaCnaes(lsitaCnesAltoRisco);
 			
-			List<LicencaDto> licencaoOrgaoSelecionado = filtreApenasOrgaoSeleicionado(dto, 4);
+			List<LicencaEntity> licencaoOrgaoSelecionado = filtreApenasOrgaoSeleicionado(dto, 4);
 			dto.setVigilancia(licencaoOrgaoSelecionado);
 			
-			encontrarRisco(licencaoOrgaoSelecionado, dto.getDto().getEstabelecimento().getCnaes());
+			encontrarRisco(licencaoOrgaoSelecionado, dto.getDto().getEstabelecimento().getCnaes().getCnae());
 			
-			List<LicencaDto> licencaoOrgaoSelecionadoMeioAmbiente = filtreApenasOrgaoSeleicionado(dto, 6);
+			List<LicencaEntity> licencaoOrgaoSelecionadoMeioAmbiente = filtreApenasOrgaoSeleicionado(dto, 6);
 			dto.setMeioAmbiente(licencaoOrgaoSelecionadoMeioAmbiente);
 			return dto;
 	}
@@ -284,41 +292,64 @@ public class EmporesaLicenciamentoService {
   	 * @param licencaoOrgaoSelecionado
   	 * @param list
   	 */
-  	private void encontrarRisco(List<LicencaDto> licencaoOrgaoSelecionado, List<CnaeDto> list) {
-  		if(licencaoOrgaoSelecionado == null){
+  	private void encontrarRisco(List<LicencaEntity> licencaoOrgaoSelecionado, List<Cnae> list) {
+  		if (licencaoOrgaoSelecionado == null || list == null) {
   			return;
   		}
-  		for(LicencaDto dto :  licencaoOrgaoSelecionado){
+  		for(LicencaEntity dto :  licencaoOrgaoSelecionado){
   			String codigoCnae = dto.getDetalhe().replace(".","").replace("/", "").replace("-", "");
-  			for(CnaeDto cnaeDto :  list){
-  				if(codigoCnae.equals(cnaeDto.getCodigo().toString())){
-  					cnaeDto.setRisco(dto.getRisco().getDescricao());
+  			for(Cnae cnae :  list){
+  				if(codigoCnae.equals(cnae.getCodigo().toString())){
+  					cnae.setRisco(dto.getRisco().getDescricao());
   				}
   			}
   		}
 	}
 
-	private List<LicencaDto> filtreApenasOrgaoSeleicionado(DtoLicenciamento dtos, Integer codigoOrgao){
-  		List<LicencaDto> licen = new ArrayList<LicencaDto>();
-  		if(dtos.getDto().getLicencas() == null || dtos.getDto() == null || dtos == null){
-  			return null;
-  		}
-  		for(LicencaDto dto :  dtos.getDto().getLicencas()){
-  			if(dto.getOrgaoLicenca().getCodigo() == codigoOrgao){
-  				licen.add(dto);
-  			}
-  		}
-  		
-  		return licen;
-  	}
+private List<LicencaEntity> filtreApenasOrgaoSeleicionado(DtoLicenciamento dtos, Integer codigoOrgao) {
+    List<LicencaEntity> licen = new ArrayList<>();
+    
+    // Ordem corrigida: do pai para o filho para evitar NullPointerException
+    if (dtos == null || dtos.getDto() == null || dtos.getDto().getLicencas() == null) {
+        return licen; // Retorna lista vazia em vez de null para evitar erros nos loops seguintes
+    }
+
+    for (LicencaEntity dto : dtos.getDto().getLicencas().getLicencaEntity()) {
+        if (dto.getOrgaoLicenca() != null && dto.getOrgaoLicenca().getCodigo().equals(codigoOrgao)) {
+            licen.add(dto);
+        }
+    }
+    return licen;
+}
   	
   	
   	
-	private SolicitacaoLicencaDto converterParaDto(String json){
+	private SolicitacaoLicencaDTO converterParaDto(String json){
   		ObjectMapper mapper = new ObjectMapper();
         try {
-            SolicitacaoLicencaDto dto = mapper.readValue(json, SolicitacaoLicencaDto.class);
-            return dto;
+           // SolicitacaoLicencaDTO dto = mapper.readValue(json, SolicitacaoLicencaDTO.class);
+            //return dto;
+
+			
+        
+        // 1. Configuração de Coerção (A solução para o erro atual)
+        // Isso diz: "Sempre que encontrar uma String VAZIA para qualquer tipo de POJO, transforme em NULL"
+        mapper.coercionConfigFor(LogicalType.POJO)
+              .setCoercion(CoercionInputShape.EmptyString, CoercionAction.AsNull);
+        
+        // 2. Aceita objeto único onde deveria ser lista (Redesim style)
+        mapper.enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
+        
+        // 3. Ignora campos que você não mapeou
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        
+        // 4. Suporte para as datas do Java 8+
+        mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
+
+        return mapper.readValue(json, SolicitacaoLicencaDTO.class);
+
+
+
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -330,6 +361,12 @@ public class EmporesaLicenciamentoService {
 		//contagemLicencasPorSituaacao
 	}*/
 
+	/**
+	 * Metodo para buscar no banco de dados os dados detalhado da JUCESP
+	 * @param idSolicitacaoLicenca
+	 * @return
+	 * @throws ProcessoNaoEncontradoException
+	 */
 	public DtoLicenciamento consultarProtocolo(Integer idSolicitacaoLicenca) throws ProcessoNaoEncontradoException {
 		
 		ProtocoloLicenciamento empresa = empresaLicenciamentoRepository.findById(idSolicitacaoLicenca).get();
@@ -340,10 +377,10 @@ public class EmporesaLicenciamentoService {
 		
 		DtoLicenciamento dt= new DtoLicenciamento();
 		dt.setNumeroProtocolo(empresa.getNrProtocolo());
-		dt.setDto(converterJsonParaDto(empresa.getJson()));
+		dt.setDto(converterParaDto(empresa.getJson()));
 		
-		List<LicencaDto> licencaVigilancai = new ArrayList<LicencaDto>();
-		List<LicencaDto> licencaMeioAmbiente = new ArrayList<LicencaDto>();
+		List<LicencaEntity> licencaVigilancai = new ArrayList<LicencaEntity>();
+		List<LicencaEntity> licencaMeioAmbiente = new ArrayList<LicencaEntity>();
 		
 		//CODIGO 6 MEIO AMBIENTE
 		//CODIGO 4 VIGILANCAI SANITARIA
@@ -352,35 +389,21 @@ public class EmporesaLicenciamentoService {
 		if(dt.getDto() == null || dt.getDto().getLicencas()==null){
 			return dt;
 		}
-		for(LicencaDto licenca : dt.getDto().getLicencas()){
-			if(licenca.getOrgaoLicenca().getCodigo() == 4){
+		for(LicencaEntity licenca : dt.getDto().getLicencas().getLicencaEntity()){
+			if(licenca.getOrgaoLicenca().getCodigo().equals("4")){
 				licencaVigilancai.add(licenca);
 				
 			}
 			
-			if(licenca.getOrgaoLicenca().getCodigo() == 6){
+			if(licenca.getOrgaoLicenca().getCodigo().equals("6")){
 				licencaMeioAmbiente.add(licenca);
 			}
 						
 		}
 		
-		encontrarRisco(licencaVigilancai, dt.getDto().getEstabelecimento().getCnaes());
+		encontrarRisco(licencaVigilancai, dt.getDto().getEstabelecimento().getCnaes().getCnae());
 		dt.setVigilancia(licencaVigilancai);
 		dt.setMeioAmbiente(licencaMeioAmbiente);
 		return dt;
 	}
-	
-	private SolicitacaoLicencaDto converterJsonParaDto(String empresa) {
-        try {
-            ObjectMapper objectMapper = new ObjectMapper();
-            return objectMapper.readValue(empresa, SolicitacaoLicencaDto.class);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null; // ou lançar uma exceção customizada
-        }
-    }
-
-
-
-
 }

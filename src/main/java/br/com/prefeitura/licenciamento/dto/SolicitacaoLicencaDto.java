@@ -1,51 +1,46 @@
 package br.com.prefeitura.licenciamento.dto;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class SolicitacaoLicencaDto {
-
+public class SolicitacaoLicencaDTO {
     @JsonProperty("IdSolicitacaoLicenca")
-    private Long idSolicitacaoLicenca;
+    private String idSolicitacaoLicenca;
 
     @JsonProperty("Solicitante")
-    private SolicitanteDto solicitante;
+    private Solicitante solicitante;
 
     @JsonProperty("ProtocoloViabilidade")
     private String protocoloViabilidade;
 
     @JsonProperty("CNPJ")
-    private String cnpj;
+    private String cNPJ;
 
     @JsonProperty("SituacoesSolicitacao")
-    private List<SituacaoSolicitacaoDto> situacoesSolicitacao;
+    private SituacoesSolicitacao situacoesSolicitacao;
 
     @JsonProperty("Estabelecimento")
-    private EstabelecimentoDto estabelecimento;
+    private Estabelecimento estabelecimento;
 
     @JsonProperty("Licencas")
-    private List<LicencaDto> licencas;
+    private Licencas licencas;
 
     @JsonProperty("Resultado")
-    private ResultadoDto resultado;
+    private Resultado resultado;
 
-    // Getters e Setters
-
-    public Long getIdSolicitacaoLicenca() {
+    public String getIdSolicitacaoLicenca() {
         return idSolicitacaoLicenca;
     }
 
-    public void setIdSolicitacaoLicenca(Long idSolicitacaoLicenca) {
+    public void setIdSolicitacaoLicenca(String idSolicitacaoLicenca) {
         this.idSolicitacaoLicenca = idSolicitacaoLicenca;
     }
 
-    public SolicitanteDto getSolicitante() {
+    public Solicitante getSolicitante() {
         return solicitante;
     }
 
-    public void setSolicitante(SolicitanteDto solicitante) {
+    public void setSolicitante(Solicitante solicitante) {
         this.solicitante = solicitante;
     }
 
@@ -57,43 +52,44 @@ public class SolicitacaoLicencaDto {
         this.protocoloViabilidade = protocoloViabilidade;
     }
 
-    public String getCnpj() {
-        return cnpj;
+    public String getCNPJ() {
+        return cNPJ;
     }
 
-    public void setCnpj(String cnpj) {
-        this.cnpj = cnpj;
+    public void setCNPJ(String cNPJ) {
+        this.cNPJ = cNPJ;
     }
 
-    public List<SituacaoSolicitacaoDto> getSituacoesSolicitacao() {
+    public SituacoesSolicitacao getSituacoesSolicitacao() {
         return situacoesSolicitacao;
     }
 
-    public void setSituacoesSolicitacao(List<SituacaoSolicitacaoDto> situacoesSolicitacao) {
+    public void setSituacoesSolicitacao(SituacoesSolicitacao situacoesSolicitacao) {
         this.situacoesSolicitacao = situacoesSolicitacao;
     }
 
-    public EstabelecimentoDto getEstabelecimento() {
+    public Estabelecimento getEstabelecimento() {
         return estabelecimento;
     }
 
-    public void setEstabelecimento(EstabelecimentoDto estabelecimento) {
+    public void setEstabelecimento(Estabelecimento estabelecimento) {
         this.estabelecimento = estabelecimento;
     }
 
-    public List<LicencaDto> getLicencas() {
+    public Licencas getLicencas() {
         return licencas;
     }
 
-    public void setLicencas(List<LicencaDto> licencas) {
+    public void setLicencas(Licencas licencas) {
         this.licencas = licencas;
     }
 
-    public ResultadoDto getResultado() {
+    public Resultado getResultado() {
         return resultado;
     }
 
-    public void setResultado(ResultadoDto resultado) {
+    public void setResultado(Resultado resultado) {
         this.resultado = resultado;
     }
 }
+

@@ -1,10 +1,12 @@
 package br.com.prefeitura.licenciamento.repository;
 
 import java.sql.Timestamp;
-import java.time.LocalDate;
+
 import java.util.Date;
 import java.util.List;
 
+
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,11 +17,15 @@ import br.com.prefeitura.licenciamento.model.ProtocoloLicenciamento;
 @Repository
 public abstract interface EmpresaLicenciamentoRepository extends JpaRepository<ProtocoloLicenciamento, Integer>{
 	
+		
+	@Query(value = "SELECT x FROM ProtocoloLicenciamento x WHERE x.id = :id")
+    ProtocoloLicenciamento buscarPorIdDaChave(@Param("id") Integer id);
 	
 	@Query(value = "select x from ProtocoloLicenciamento x where dtFiltro between CAST(:dtInicial as timestamp) and CAST(:dtFinal as timestamp)"  )
 	public List<ProtocoloLicenciamento> listarProtocolos(@Param("dtInicial") Date dtInicial, @Param("dtFinal") Date dtFinal/*
 	
-	
+
+
 	
 			@Param("orgao") String orgao, 
 			@Param("nrAno") Integer nrAno, 
@@ -38,8 +44,18 @@ public abstract interface EmpresaLicenciamentoRepository extends JpaRepository<P
 	public List<ProtocoloLicenciamento> listarProtocolosQueTemAltoRisco(@Param("dtInicial") Date dtInicial, @Param("dtFinal") Date dtFinal);
 
 
-	@Query("SELECT MAX(x.dtRegistrado) FROM ProtocoloLicenciamento x")
+	@Query("SELECT MAX(x.dtFiltro) FROM ProtocoloLicenciamento x")
 	Timestamp buscarDataMaxima();
+
+	//@Query("SELECT x FROM ProtocoloLicenciamento x WHERE x.icSituacao = 'AGUARDAR'" )
+	//public List<ProtocoloLicenciamento> listarLicenciamentoAguardando();
+
+	@Query("SELECT x FROM ProtocoloLicenciamento x WHERE x.icSituacao = 'AGUARDAR'" )
+	//@Query("SELECT x FROM ProtocoloLicenciamento x WHERE x.nrProtocolo = 'SPM2630164577'")
+	List<ProtocoloLicenciamento> listarLicenciamentoAguardando(Pageable pageable);
+
+
+	
 
 
 }

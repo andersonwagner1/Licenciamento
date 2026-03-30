@@ -8,6 +8,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.cfg.Configuration;
 
+import br.com.prefeitura.licenciamento.main.ESituacao;
 import br.com.prefeitura.licenciamento.model.Cnae;
 import br.com.prefeitura.licenciamento.model.JucespCnaeProcesso;
 import br.com.prefeitura.licenciamento.model.ProtocoloLicenciamento;
@@ -103,7 +104,7 @@ public class GravarBanco {
 				if(existente == null){
 					ProtocoloLicenciamento p = new ProtocoloLicenciamento();
 					p.setNrProtocolo(protocolo);
-					p.setIcSituacao("LIBERADO_PARA_PREFEITURA");
+					p.setIcSituacao(ESituacao.LIBERADO_PARA_PREFEITURA);
 					p.setDsObservacao("protocolos liberado da prefeitura aguardando dados da empresa ");
 					p.setDtFiltro(dtFiltro);
 					p.setDtRegistrado(new Date());
@@ -287,11 +288,12 @@ public class GravarBanco {
 	        return null;
 	    }
 	}
-	public ProtocoloLicenciamento consultaSolicitacaoPorSituacao(String idSolicitacao) {
+	
+	public ProtocoloLicenciamento consultaSolicitacaoPorSituacao(Integer idSolicitacao) {
 		try {
 	        @SuppressWarnings("unchecked")
 			List<ProtocoloLicenciamento> t = session.createQuery("FROM ProtocoloLicenciamento WHERE id = :status")
-	                      .setParameter("status", Integer.parseInt(idSolicitacao))
+	                      .setParameter("status", idSolicitacao)
 	                     .list();
 	        return t.get(0);
 	    } catch (Exception e) {

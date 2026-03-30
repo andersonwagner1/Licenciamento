@@ -17,9 +17,8 @@ import br.com.prefeitura.licenciamento.api.ApiCadastroInteressado;
 import br.com.prefeitura.licenciamento.api.ApiCadastroProcesso;
 import br.com.prefeitura.licenciamento.dao.CnaeDao;
 import br.com.prefeitura.licenciamento.dao.GravarBanco;
-import br.com.prefeitura.licenciamento.dto.CnaeDto;
-import br.com.prefeitura.licenciamento.dto.LicencaDto;
-import br.com.prefeitura.licenciamento.dto.SolicitacaoLicencaDto;
+import br.com.prefeitura.licenciamento.dto.SituacaoSolicitacaoEntity;
+import br.com.prefeitura.licenciamento.dto.SolicitacaoLicencaDTO;
 import br.com.prefeitura.licenciamento.model.Cnae;
 import br.com.prefeitura.licenciamento.model.JucespCnaeProcesso;
 import br.com.prefeitura.licenciamento.model.JucespCnaeProcessoId;
@@ -27,9 +26,11 @@ import br.com.prefeitura.licenciamento.model.ProtocoloLicenciamento;
 import br.com.prefeitura.licenciamento.repository.EmpresaLicenciamentoRepository;
 import br.com.prefeitura.licenciamento.ws.InscricaoWs;
 
+@Deprecated
 public class LicenciamentoMain {
 
     private final EmpresaLicenciamentoRepository empresaRepo;
+    
     
     private final boolean CADASTRAR_PROCESSO_ELETRONICO = false;
 
@@ -41,14 +42,14 @@ public class LicenciamentoMain {
     public LicenciamentoMain() {
         this.empresaRepo = null;
     }
-
+/*
     public static void main(String[] args) {
     	
         try {
         	int i = 0;
         	while(i < 1){
         		LicenciamentoMain app = new LicenciamentoMain();
-            	app.executar();
+            	//app.executar();
             	System.out.println("Processo concluído com sucesso.");
             	i++;
         	}
@@ -57,7 +58,7 @@ public class LicenciamentoMain {
             System.err.println("Erro: " + ex.getMessage());
         }
         
-    }
+    }*/
 
     /** Lista protocolos no intervalo de datas informado */
     public List<ProtocoloLicenciamento> realizarCarga(Date inicio, Date fim) throws IOException {
@@ -83,7 +84,7 @@ public class LicenciamentoMain {
         	List<String[]> lista = dao.listarSolicitacaoesAguardandoCarga();
         	//int i = 0;
             for (String[] aguardando : lista) {
-                SolicitacaoLicencaDto solicitacao = mapper.readValue(aguardando[1], SolicitacaoLicencaDto.class);
+                SolicitacaoLicencaDTO solicitacao = mapper.readValue(aguardando[1], SolicitacaoLicencaDTO.class);
                // i++;
                // System.out.println("total: " + i + "/"+ lista.size());
                //Se não houve situação marcar como sem informação
@@ -92,30 +93,30 @@ public class LicenciamentoMain {
                 	 continue;
                 }
                 
-                if(solicitacao.getSituacoesSolicitacao().get(0).getDescricao().equals("Inativa") ||
-                		solicitacao.getSituacoesSolicitacao().get(0).getDescricao().equals("Cancelada")){
-                	 dao.alterarSituacao(solicitacao.getSituacoesSolicitacao().get(0).getDescricao(), aguardando[2], ESituacao.INATIVO_OU_CANCELADO);
+                if(solicitacao.getSituacoesSolicitacao().getSituacaoSolicitacaoEntity().get(0).getDescricao().equals("Inativa") ||
+                		solicitacao.getSituacoesSolicitacao().getSituacaoSolicitacaoEntity().get(0).getDescricao().equals("Cancelada")){
+                	 dao.alterarSituacao(solicitacao.getSituacoesSolicitacao().getSituacaoSolicitacaoEntity().get(0).getDescricao(), aguardando[2], ESituacao.INATIVO_OU_CANCELADO);
                 	 continue;
                 }
 
                 if (solicitacao.getLicencas() == null) {
-                    dao.alterarSituacao(solicitacao.getSituacoesSolicitacao().get(0).getDescricao(), aguardando[2], ESituacao.NAO_TEM_LICENCA);
+                    dao.alterarSituacao(solicitacao.getSituacoesSolicitacao().getSituacaoSolicitacaoEntity().get(0).getDescricao(), aguardando[2], ESituacao.NAO_TEM_LICENCA);
                     continue;
                 }
                 
                 
                 
                 boolean temAltoRisco = false;
-                for (LicencaDto licenca : solicitacao.getLicencas()) {
+                for ( SituacaoSolicitacaoEntity licenca : solicitacao.getSituacoesSolicitacao().getSituacaoSolicitacaoEntity()) {
                     if (isAltoRiscoSaude(licenca)) {
-                        JucespCnaeProcesso jucespCnaeProcesso = criarProcessoCnae(aguardando[2], licenca, solicitacao);
+                        JucespCnaeProcesso jucespCnaeProcesso = criarProcessoCnae(Integer.parseInt(aguardando[2]), licenca, solicitacao);
                         jucepsCnaeProcesso.add(jucespCnaeProcesso);
                         temAltoRisco = true;
                     }
                 }
 
                 ESituacao situacao = temAltoRisco ? ESituacao.TEM_ALTO_RISCO : ESituacao.NAO_TEM_ALTO_RISCO;
-                dao.alterarSituacao(solicitacao.getSituacoesSolicitacao().get(0).getDescricao(), aguardando[2], situacao);
+                dao.alterarSituacao(solicitacao.getSituacoesSolicitacao().getSituacaoSolicitacaoEntity().get(0).getDescricao(), aguardando[2], situacao);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -125,23 +126,23 @@ public class LicenciamentoMain {
     }
 
     /** Verifica se a licença é de alto risco para vigilância sanitária */
-    private boolean isAltoRiscoSaude(LicencaDto licenca) {
-        return "Alto".equals(licenca.getRisco().getDescricao()) && licenca.getOrgaoLicenca().getCodigo() == 4;
+    private boolean isAltoRiscoSaude(SituacaoSolicitacaoEntity licenca) {
+        return "Alto".equals(licenca.getDescricao()) && licenca.getCodigo().equals("4");
     }
 
     /** Cria o objeto JucespCnaeProcesso a partir da licença */
-    private JucespCnaeProcesso criarProcessoCnae(String protocolo, LicencaDto licenca, SolicitacaoLicencaDto solicitacao) {
+    private JucespCnaeProcesso criarProcessoCnae(Integer protocolo, SituacaoSolicitacaoEntity licenca, SolicitacaoLicencaDTO solicitacao) {
         JucespCnaeProcessoId id = new JucespCnaeProcessoId();
-        id.setCdCnae(licenca.getDetalhe().replace("-", "").replace("/", ""));
-        id.setDsProtocoloJucesp(protocolo);
+        id.setCdCnae(licenca.getDescricao().replace("-", "").replace("/", ""));
+        id.setIdSolicitacao(protocolo);
 
         JucespCnaeProcesso processo = new JucespCnaeProcesso();
         processo.setId(id);
         processo.setIcTipoAcao(ETipoAcao.VERIFICAR_ACAO);
 
-        for (CnaeDto cnaeDto : solicitacao.getEstabelecimento().getCnaes()) {
-            if (cnaeDto.getCodigo() == Integer.parseInt(id.getCdCnae())) {
-                if (Boolean.TRUE.equals(cnaeDto.getSelecionadaParaLicenciamento())) {
+        for (  br.com.prefeitura.licenciamento.dto.Cnae cnaeDto : solicitacao.getEstabelecimento().getCnaes().getCnae()) {
+            if (Integer.parseInt(cnaeDto.getCodigo()) == Integer.parseInt(id.getCdCnae())) {
+                if (cnaeDto.getSelecionadaParaLicenciamento().toUpperCase().equals("TRUE")) {
                     processo.setIcTipoAcao(ETipoAcao.LICENCIADO);
                     
                 } else {
@@ -159,8 +160,8 @@ public class LicenciamentoMain {
         InscricaoWs ws = new InscricaoWs();
         ObjectMapper mapper = new ObjectMapper();
 
-        SolicitacaoLicencaDto solicitacao = mapper.readValue(json, SolicitacaoLicencaDto.class);
-        String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCnpj());
+        SolicitacaoLicencaDTO solicitacao = mapper.readValue(json, SolicitacaoLicencaDTO.class);
+        String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCNPJ());
 
         api.cadastrarInteressado(solicitacao, dadosExtras);
     }
@@ -173,14 +174,14 @@ public class LicenciamentoMain {
         ObjectMapper mapper = new ObjectMapper();
         List<JucespCnaeProcesso> cnaesAgurdandoParaGerar = banco.listarCnaesAguardandoParaCarregar();
         for (JucespCnaeProcesso processoCnae : cnaesAgurdandoParaGerar) {
-            ProtocoloLicenciamento protocolo = banco.consultaSolicitacaoPorSituacao(processoCnae.getId().getDsProtocoloJucesp());
-            SolicitacaoLicencaDto solicitacao = mapper.readValue(protocolo.getJson(), SolicitacaoLicencaDto.class);
+            ProtocoloLicenciamento protocolo = banco.consultaSolicitacaoPorSituacao(processoCnae.getId().getIdSolicitacao());
+            SolicitacaoLicencaDTO solicitacao = mapper.readValue(protocolo.getJson(), SolicitacaoLicencaDTO.class);
 
-            String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCnpj());
+            String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCNPJ());
             Cnae cnae = obterOuCriarCnae(banco, solicitacao, processoCnae.getId().getCdCnae());
             
             
-            List<JucespCnaeProcesso> historico = banco.verificarSeHouveRegistroCnaeSolicitado(processoCnae.getId().getCdCnae(), solicitacao.getCnpj(), protocolo.getId());
+            List<JucespCnaeProcesso> historico = banco.verificarSeHouveRegistroCnaeSolicitado(processoCnae.getId().getCdCnae(), solicitacao.getCNPJ(), protocolo.getId());
             ETipoAcao acao = historico.isEmpty() ? ETipoAcao.INCLUSAO : ETipoAcao.RENOVACAO;
             protocolo.setIcAcao(acao);
             processoCnae.setIcTipoAcao(acao);
@@ -188,12 +189,12 @@ public class LicenciamentoMain {
             
             ///Verifica se existe utplicada em menos de dois anos
             //verifica se não existe outro protocolo cnae aberto
-            List<JucespCnaeProcesso> existeProtocoloJaAberto = banco.verificarSeHouveAlgumaOutraSolicitacaoComMesmoCnae(processoCnae.getId().getCdCnae(), solicitacao.getCnpj(), protocolo.getId());
+            List<JucespCnaeProcesso> existeProtocoloJaAberto = banco.verificarSeHouveAlgumaOutraSolicitacaoComMesmoCnae(processoCnae.getId().getCdCnae(), solicitacao.getCNPJ(), protocolo.getId());
             
             
             if(existeProtocoloJaAberto.size() > 0){
             	processoCnae.setIcTipoAcao(ETipoAcao.DUPLICADO);
-            	processoCnae.setDsNumeroProcesso(existeProtocoloJaAberto.get(0).getDsNumeroProcesso() == null ? protocolo.getNrProtocolo() : existeProtocoloJaAberto.get(0).getId().getDsProtocoloJucesp() + " - " + existeProtocoloJaAberto.get(0).getDsNumeroProcesso());
+            	processoCnae.setDsNumeroProcesso(existeProtocoloJaAberto.get(0).getDsNumeroProcesso() == null ? protocolo.getNrProtocolo() : existeProtocoloJaAberto.get(0).getId().getIdSolicitacao() + " - " + existeProtocoloJaAberto.get(0).getDsNumeroProcesso());
             	banco.salva(protocolo); //lembrando que o processoCnae esta na memoria;
             	continue;
             }
@@ -205,7 +206,7 @@ public class LicenciamentoMain {
             			historico.isEmpty(),
             			solicitacao.getProtocoloViabilidade(),
             			montarEnderecoViabilidade(solicitacao),
-            			solicitacao.getCnpj(),
+            			solicitacao.getCNPJ(),
             			dadosExtras[2],
             			cnae.getCdCnae(),
             			cnae.getDsDescricao(),
@@ -223,7 +224,7 @@ public class LicenciamentoMain {
             				historico.isEmpty(),
             				solicitacao.getProtocoloViabilidade(),
             				montarEnderecoViabilidade(solicitacao),
-            				solicitacao.getCnpj(),
+            				solicitacao.getCNPJ(),
             				dadosExtras[2],
             				cnae.getCdCnae(),
             				cnae.getDsDescricao(),
@@ -240,20 +241,20 @@ public class LicenciamentoMain {
     }
 
     /** Monta o endereço completo da viabilidade */
-     private String montarEnderecoViabilidade(SolicitacaoLicencaDto solicitacao) {
-        return solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getTipoLogradouro().getDescricao() + " " +
-               solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getLogradouro() + ", " +
-               solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getNumero() + " - " +
-               solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getBairro() + " " +
-               solicitacao.getEstabelecimento().getEnderecosViabilidade().get(0).getMunicipio().getDescricao();
+     private String montarEnderecoViabilidade(SolicitacaoLicencaDTO solicitacao) {
+        return solicitacao.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getTipoLogradouro().getDescricao() + " " +
+               solicitacao.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getLogradouro() + ", " +
+               solicitacao.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getNumero() + " - " +
+               solicitacao.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getBairro() + " " +
+               solicitacao.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getMunicipio().getDescricao();
     }
 
     /** Obtém CNAE existente ou cria novo caso não encontrado */
-    private Cnae obterOuCriarCnae(GravarBanco banco, SolicitacaoLicencaDto solicitacao, String cdCnae) {
+    private Cnae obterOuCriarCnae(GravarBanco banco, SolicitacaoLicencaDTO solicitacao, String cdCnae) {
         Cnae cnae = banco.consultarCnaePorId(cdCnae);
         if (cnae == null) {
-            for (CnaeDto dto : solicitacao.getEstabelecimento().getCnaes()) {
-                if (dto.getCodigo() == Integer.parseInt(cdCnae)) {
+            for (br.com.prefeitura.licenciamento.dto.Cnae dto : solicitacao.getEstabelecimento().getCnaes().getCnae()) {
+                if (dto.getCodigo().equals(cdCnae)) {
                     cnae = new Cnae();
                     cnae.setCdCnae(dto.getCodigo().toString());
                     cnae.setDsDescricao(dto.getDescricao().toUpperCase());

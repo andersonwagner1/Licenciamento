@@ -1,9 +1,4 @@
 package br.com.prefeitura.licenciamento.dto;
-
-
-
-
-
 public class RetornoDto<T> {
 	
 	private boolean situacao;
@@ -21,10 +16,6 @@ public class RetornoDto<T> {
 	public boolean getSituacao() {
 		return situacao;
 	}
-
-
-
-
 
 	public void setSituacao(boolean situacao) {
 		this.situacao = situacao;

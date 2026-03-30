@@ -24,11 +24,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.prefeitura.licenciamento.dto.CnaeDto;
+import br.com.prefeitura.licenciamento.dto.Cnae;
+import br.com.prefeitura.licenciamento.dto.DadosImovel;
 import br.com.prefeitura.licenciamento.dto.DtoFiltro;
 import br.com.prefeitura.licenciamento.dto.DtoLicenciamento;
-import br.com.prefeitura.licenciamento.dto.InformacaoImovelDto;
-import br.com.prefeitura.licenciamento.dto.LicencaDto;
+import br.com.prefeitura.licenciamento.dto.LicencaEntity;
 import br.com.prefeitura.licenciamento.dto.RetornoDto;
 import br.com.prefeitura.licenciamento.exception.ProcessoNaoEncontradoException;
 import br.com.prefeitura.licenciamento.service.EmporesaLicenciamentoService;
@@ -112,14 +112,15 @@ public class LicenciamentoController {
 	        		if(d.getNumeroProtocolo() !=null){
 	        			DtoLicenciamento t = processoVreService.consultarProtocolo(d.getIdSolicitacaoLicenca().intValue());
 	        			if(t.getDto().getLicencas() != null){
-	        				for(LicencaDto l : t.getDto().getLicencas()){
-	        					for(CnaeDto c : t.getDto().getEstabelecimento().getCnaes()){
-	        						for(InformacaoImovelDto i : d.getDto().getEstabelecimento().getInformacoesImovel()){
+	        				for(LicencaEntity l : t.getDto().getLicencas().getLicencaEntity()){
+	        					for(Cnae c : t.getDto().getEstabelecimento().getCnaes().getCnae()){
+									//DadosImovel i = t.getDto().getEstabelecimento().getInformacoesImovel().getDadosImovel();
+	        						for(DadosImovel i : d.getDto().getEstabelecimento().getInformacoesImovel().getDadosImovel()){
 	        							
 	        							Object[] o = new Object[16];
 	        							o[0] = d.getIdSolicitacaoLicenca();
 	        							o[1] = d.getRazaoSocial();	        		
-	        							o[2] = " " + d.getDto().getCnpj();
+	        							o[2] = " " + d.getDto().getCNPJ();
 	        							o[3] = t.getNumeroProtocolo();
 	        							o[4] = c.getCodigo();
 	        							o[5] = c.getDescricao();
@@ -134,7 +135,7 @@ public class LicenciamentoController {
 	        							o[14] = i.getAreaImovel();
 	        							o[15] = i.getAreaEstabelecimento(); 
 	        							
-	        							if(l.getOrgaoLicenca().getCodigo() == 4){
+	        							if(l.getOrgaoLicenca().getCodigo().equals("4")){
 	        								lo.add(o);
 	        							}
 	        						}

@@ -14,7 +14,7 @@ import br.com.prefeitura.licenciamento.main.ETipoAcao;
  * Vinculo de CNAE com processo eletrônico aberto para a vigilância.
  */
 @Entity
-@Table(name = "JUCESP_PROCESSO_CNAE")
+@Table(name = "JUCESP_LICENCIAMENTO_CNAE")
 public class JucespCnaeProcesso {
 
     @EmbeddedId
@@ -29,6 +29,9 @@ public class JucespCnaeProcesso {
     @Column(name = "IC_ACAO", length = 50)
     @Enumerated(EnumType.STRING)
     private ETipoAcao icTipoAcao;
+
+
+     
     
     
     
@@ -50,13 +53,7 @@ public class JucespCnaeProcesso {
         this.id = id;
     }
 
-    public String getDsNumeroProcesso() {
-        return dsNumeroProcesso;
-    }
 
-    public void setDsNumeroProcesso(String dsNumeroProcesso) {
-        this.dsNumeroProcesso = dsNumeroProcesso;
-    }
 
 	public ETipoAcao getIcTipoAcao() {
 		return icTipoAcao;
@@ -73,6 +70,16 @@ public class JucespCnaeProcesso {
 	public void setDtAbertura(Date dtAbertura) {
 		this.dtAbertura = dtAbertura;
 	}
+
+    public String getDsNumeroProcesso() {
+        return dsNumeroProcesso;
+    }
+
+    public void setDsNumeroProcesso(String dsNumeroProcesso) {
+        this.dsNumeroProcesso = dsNumeroProcesso;
+    }
+
+   
 	
 	
     

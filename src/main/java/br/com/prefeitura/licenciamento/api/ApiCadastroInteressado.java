@@ -4,7 +4,8 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-import br.com.prefeitura.licenciamento.dto.SolicitacaoLicencaDto;
+import br.com.prefeitura.licenciamento.dto.SolicitacaoLicencaDTO;
+
 
 
 public class ApiCadastroInteressado extends ApiCallSolar {
@@ -78,7 +79,7 @@ public class ApiCadastroInteressado extends ApiCallSolar {
         }
     }
 
-	public boolean cadastrarInteressado(SolicitacaoLicencaDto e, String[] dadosExtras) throws IOException, InterruptedException {
+	public boolean cadastrarInteressado(SolicitacaoLicencaDTO e, String[] dadosExtras) throws IOException, InterruptedException {
 
 		 String[] partes = e.getSolicitante().getEmail().split("\\|");
 		 String email = partes[0];
@@ -89,16 +90,16 @@ public class ApiCadastroInteressado extends ApiCallSolar {
 		
         // Exemplo de cadastro de interessado
         Map<String, Object> endereco = new HashMap<>();
-        endereco.put("deBairro", e.getEstabelecimento().getEnderecosViabilidade().get(0).getBairro());
-        if(e.getEstabelecimento().getEnderecosViabilidade().get(0).getComplementos().size()>0){
-        	endereco.put("deComplemento", e.getEstabelecimento().getEnderecosViabilidade().get(0).getComplementos().get(0).getCodigo() +" " +  e.getEstabelecimento().getEnderecosViabilidade().get(0).getComplementos().get(0).getDescricao());
-        }
+        endereco.put("deBairro", e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getBairro());
+        //if(e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().getComplementos().size()>0){
+        	endereco.put("deComplemento", e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getComplementos() +" " +  e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getComplementos());
+        //}
         endereco.put("deEmail", email);
-        endereco.put("nmLogradouro", e.getEstabelecimento().getEnderecosViabilidade().get(0).getLogradouro());
-        endereco.put("nuCep", e.getEstabelecimento().getEnderecosViabilidade().get(0).getCep());
+        endereco.put("nmLogradouro", e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getLogradouro());
+        endereco.put("nuCep", e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getCEP());
       //  endereco.put("nuFax",);
       endereco.put("cdMunicipio",3513801); //e.getEstabelecimento().getEnderecosViabilidade().get(0).getMunicipio().getCodigo());
-        endereco.put("nuNumero", e.getEstabelecimento().getEnderecosViabilidade().get(0).getNumero());
+        endereco.put("nuNumero", e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getNumero());
         endereco.put("nuTelefoneCelular", e.getSolicitante().getTelefone());
         //endereco.put("nuTelefoneComercial", "1133334444");
         //endereco.put("nuTelefoneResidencial", "1144445555");
@@ -110,7 +111,7 @@ public class ApiCadastroInteressado extends ApiCallSolar {
         params.put("endereco", endereco);
         params.put("nmFantasia", dadosExtras[0]);
         params.put("nmInteressado", dadosExtras[1].isEmpty() ? dadosExtras[0] : dadosExtras[1]);
-        params.put("nuCpfCnpj", e.getCnpj());
+        params.put("nuCpfCnpj", e.getCNPJ());
         //params.put("nuRg", "");
         params.put("tpInteressado", "J"); // J = Jurídico, F = Físico (exemplo)
 

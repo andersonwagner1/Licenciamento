@@ -11,6 +11,7 @@ import org.xml.sax.InputSource;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
+import br.com.prefeitura.licenciamento.main.ESituacao;
 import br.com.prefeitura.licenciamento.model.ProtocoloLicenciamento;
 import br.com.prefeitura.licenciamento.repository.EmpresaLicenciamentoRepository;
 
@@ -60,7 +61,9 @@ public class LicencamentoService {
 
     private boolean executando = false;
 //@Scheduled(cron = "0 0 10 * * *") // todo dia às 10:00
-@Scheduled(cron = "*/30 * * * * *") // todo dia às 10:00
+//@Scheduled(cron = "0 */5 * * * *") // a cada 5
+//@Scheduled(cron = "*/30 * * * * *") // a cada 30 segundo 
+//@Scheduled(initialDelay = 0, fixedRate = 300000) // 5 minutos
 public void executarAgendado() {
 
     if (executando) {
@@ -86,11 +89,11 @@ public void executarAgendado() {
      * @param args
      * @throws Exception
      */
-    public static void main(String[] args) throws Exception {
+    /*public static void main(String[] args) throws Exception {
         WebClient.Builder builder = WebClient.builder();
         LicencamentoService service = new LicencamentoService(builder);
         service.run(args);
-    }
+    }*/
 
     public void run(String[] args) {
         System.out.println("🚀 INICIANDO CONSULTA JUCESP...");
@@ -362,7 +365,7 @@ public String consultarDadosEmpresa(String nrProtocolo) {
             licenciamento.setDsObservacao(primeiraDescricao);
             licenciamento.setJson(campoJson);
             licenciamento.setDtRegistrado(new Date());
-            licenciamento.setIcSituacao("AGUARDAR");
+            licenciamento.setIcSituacao(ESituacao.AGUARDAR);
 
             return licenciamento;
 

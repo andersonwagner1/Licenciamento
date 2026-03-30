@@ -8,8 +8,10 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 
 @SpringBootApplication(exclude = {SecurityAutoConfiguration.class}) // Desabilitar seguran�a
-//@EnableScheduling // 👈 ISSO AQUI FALTAVA
+@EnableScheduling // 👈 ISSO AQUI FALTAVA
 public class LicenciamentoApplication extends SpringBootServletInitializer {
+
+    //Lembrando que o sistema tem o sistema de agendamento
 
     public static void main(String[] args) {
         SpringApplication.run(LicenciamentoApplication.class, args);
