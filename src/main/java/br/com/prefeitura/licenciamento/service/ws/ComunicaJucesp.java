@@ -3,6 +3,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.stereotype.Service;
 
+import br.com.prefeitura.licenciamento.dto.DtoFiltro;
 import br.com.prefeitura.licenciamento.main.ESituacao;
 import br.com.prefeitura.licenciamento.model.JucepsLicenciamentoLog;
 
@@ -120,6 +121,37 @@ public class ComunicaJucesp {
     /** Inicia a pesquisa */
     public void executar() {
         listarDatas();
+    }
+
+
+    /**
+     * Realiza a pesquisa manual por data inicial e data final, o sistema ira consutlar a jusceps para realizar a carga.
+     * @param dtoFiltro
+     */
+    public void executarManual(DtoFiltro dtoFiltro){
+        
+    
+    // Se o banco estiver vazio, define uma data padrão (ex: hoje)
+        Date dataInicial = dtoFiltro.getDtInicial();
+        Date dataFinal = dtoFiltro.getDtFinal();
+
+        LocalDate localDataInicial = dataInicial.toInstant()
+                                       .atZone(ZoneId.systemDefault())
+                                       .toLocalDate();
+        LocalDate localDatafinal = dataFinal.toInstant()
+                                       .atZone(ZoneId.systemDefault())
+                                       .toLocalDate();
+
+
+        localDataInicial = localDataInicial.plusDays(-1); ///pegue a data anterior
+        localDatafinal = localDatafinal.plusDays(1); ///pegue a data anterior
+       
+        
+
+        while (!localDataInicial.isAfter(localDatafinal)) {
+            realizarPesquisaPelaData(localDataInicial);
+            localDataInicial = localDataInicial.plusDays(1); // Incrementa um dia
+         }
     }
     
 }

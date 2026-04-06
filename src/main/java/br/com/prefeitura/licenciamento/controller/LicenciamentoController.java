@@ -32,6 +32,11 @@ import br.com.prefeitura.licenciamento.dto.LicencaEntity;
 import br.com.prefeitura.licenciamento.dto.RetornoDto;
 import br.com.prefeitura.licenciamento.exception.ProcessoNaoEncontradoException;
 import br.com.prefeitura.licenciamento.service.EmporesaLicenciamentoService;
+import br.com.prefeitura.licenciamento.service.ws.AbreProcessoSolar;
+import br.com.prefeitura.licenciamento.service.ws.ComunicaJucesp;
+import br.com.prefeitura.licenciamento.service.ws.TrataCnaeAltoRisco;
+import io.swagger.v3.oas.annotations.Operation;
+
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.JsonMappingException;
@@ -43,19 +48,41 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 @RequestMapping("/api/licenciamento")
 public class LicenciamentoController {
 	 private  EmporesaLicenciamentoService processoVreService;
-	 
+	 private ComunicaJucesp comunicaJucespService;
+	 private TrataCnaeAltoRisco incluirCnaesAltoRisco;
+	 private AbreProcessoSolar abreProcessoSolar;
+
 	 @Autowired 
-	    public LicenciamentoController(EmporesaLicenciamentoService processoVreService) {
+	    public LicenciamentoController(AbreProcessoSolar abreProcessoSolar, TrataCnaeAltoRisco incluirCnaesAltoRisco, ComunicaJucesp comunicaJucespService, EmporesaLicenciamentoService processoVreService) {
 	        this.processoVreService = processoVreService;
+			this.comunicaJucespService = comunicaJucespService;
+			this.incluirCnaesAltoRisco = incluirCnaesAltoRisco;
+			this.abreProcessoSolar = abreProcessoSolar;
 	    }
 	 
-	
+
+		
+		@Operation(summary = "Realiza a pesquisa de licencimenamento por data inicial e final ou numero de protocolo ou cnpj da empresa, a busca é feita diretamente os registrao ja gravado na tabela", description = "Lista de registros gravado na tabela de licenciamento")
+    
 	 	@PostMapping("/listar") // Endpoint unificado usando o serviço
 	    public ResponseEntity<RetornoDto<List<DtoLicenciamento>>> listarTodosProcesso(@RequestBody  DtoFiltro dtFiltro) {
 	        List<DtoLicenciamento> resultado = processoVreService.listarTodosProtocolos(dtFiltro);
 		 	RetornoDto<List<DtoLicenciamento>> re = new RetornoDto<List<DtoLicenciamento>>();
 		 	re.setResultado(resultado);
 		 	return new ResponseEntity<RetornoDto<List<DtoLicenciamento>>>(re, HttpStatus.OK);			
+	    }
+
+		@Operation(summary = "Realiza a carga dos licenciamentos da jucesp, por data inicial e data final", description = "Grava todos os registro que não existem na tabela de liceimento")
+
+		@PostMapping("/carregar") // Endpoint unificado usando o serviço
+	    public ResponseEntity<RetornoDto<String>> iniciarCargaDosProcesso(@RequestBody  DtoFiltro dtFiltro) throws SQLException, IOException, InterruptedException {
+	         comunicaJucespService.executarManual(dtFiltro);
+			 incluirCnaesAltoRisco.iniciarProcedimento();//idepmente o que ocorre sempr vai procurar o sitação aguardando
+			 abreProcessoSolar.iniciarProcedimento(); // idempentet o que ocorrer sempre vai procurar processo não gerados
+			 
+		 	RetornoDto<String> re = new RetornoDto<String>();
+		 	re.setResultado("Sucesso");
+		 	return new ResponseEntity<RetornoDto<String>>(re, HttpStatus.OK);			
 	    }
 	 	
 	 	
@@ -224,6 +251,7 @@ public class LicenciamentoController {
 	 	 */
 	 	@PostMapping("/abrir-protocolo")
 	    public ResponseEntity<RetornoDto<String>> enviarProtocolo(@RequestBody Integer nrProtocolo) throws JsonParseException, JsonMappingException, ProcessoNaoEncontradoException, IOException, InterruptedException {
+			System.out.println("iniciando o abertura de protocolo");
 	        String mensagem = processoVreService.enviarProtocolo(nrProtocolo);
 		 	RetornoDto<String> re = new RetornoDto<String>();
 		 	re.setResultado(mensagem);
@@ -235,7 +263,7 @@ public class LicenciamentoController {
 	 	 * Ainda não utilizado
 	 	 * @return
 	 	 */
-	 	@GetMapping("/total-por-situacao") 
+	 /*	@GetMapping("/total-por-situacao") 
 	    public ResponseEntity<RetornoDto<List<String[]>>> contagemLicencasPorSituacao()  {
 		 	List<String[]> resultado;
 		 	RetornoDto<List<String[]>> re = new RetornoDto<List<String[]>>();
@@ -249,7 +277,7 @@ public class LicenciamentoController {
 			
 		 	
 		 	return new ResponseEntity<RetornoDto<List<String[]>>>(re, HttpStatus.OK);			
-	    }
+	    }*/
 	 	
 	 	/**
 	 	 * usando para realizar consulta de protocolos

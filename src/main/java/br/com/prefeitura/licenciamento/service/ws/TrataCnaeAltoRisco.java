@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.cfg.CoercionAction;
 import com.fasterxml.jackson.databind.cfg.CoercionInputShape;
 import com.fasterxml.jackson.databind.type.LogicalType;
 
+import br.com.prefeitura.licenciamento.config.ObjectMapperConfig;
 import br.com.prefeitura.licenciamento.dto.LicencaEntity;
 import br.com.prefeitura.licenciamento.dto.SolicitacaoLicencaDTO;
 import br.com.prefeitura.licenciamento.main.ESituacao;
@@ -47,11 +48,17 @@ public class TrataCnaeAltoRisco {
         }while (registro > 0);
     }
 
-   
+   /**
+    * Realiza a busca dos CNAes ainda não cadastrado no processo eletronico
+    * Lembrando que são apenas cnaes que estão com situação de alto risco
+    * e so puxa os dados que são processo de licnecimaento com situação de AGUARDAR
+    * @return
+    * @throws SQLException
+    */
      private int realizarCargaCnae() throws SQLException {
         //CnaeDao dao = new CnaeDao();
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.coercionConfigFor(LogicalType.POJO).setCoercion(CoercionInputShape.EmptyString, CoercionAction.AsNull);
+        ObjectMapper mapper = new ObjectMapperConfig();
+       // mapper.coercionConfigFor(LogicalType.POJO).setCoercion(CoercionInputShape.EmptyString, CoercionAction.AsNull);
         //List<JucespCnaeProcesso> jucepsCnaeProcesso = new ArrayList<JucespCnaeProcesso>();
         int registros = 0;
         try {
@@ -62,9 +69,9 @@ public class TrataCnaeAltoRisco {
             registros = lista.size();
 
 
-        	//int i = 0;
+        	//Pecorre a lisat dos processo que estão na situação de 'AGUARDAR'
             for (ProtocoloLicenciamento aguardando : lista) {
-               // SolicitacaoLicencaDTO solicitacao = mapper.readValue(aguardando[1], SolicitacaoLicencaDTO.class);
+                
                 SolicitacaoLicencaDTO solicitacao = mapper.readValue(aguardando.getJson(), SolicitacaoLicencaDTO.class);
                 
                // i++;
@@ -100,24 +107,24 @@ public class TrataCnaeAltoRisco {
                 }
                 
                 
-                
+                //INCIAR A BUSCA DE CNAE DE ALTO RISCO
                 boolean temAltoRisco = false;
                 //
                 
-               // solicitacao.getLicencas().getLicencaEntity().get(0).getRisco().getDescricao()
+               
                 for ( LicencaEntity licenca : solicitacao.getLicencas().getLicencaEntity()) {
-                    System.out.print(solicitacao.getIdSolicitacaoLicenca() +  " Cnae é " + licenca.getRisco().getDescricao().toUpperCase() + " Vigilancia " + licenca.getOrgaoLicenca().getCodigo());
+                    //System.out.print(solicitacao.getIdSolicitacaoLicenca() +  " Cnae é " + licenca.getRisco().getDescricao().toUpperCase() + " Vigilancia " + licenca.getOrgaoLicenca().getCodigo());
                     if (isAltoRiscoSaude(licenca)) {
                         JucespCnaeProcesso jucespCnaeProcesso = criarProcessoCnae(aguardando.getId(), licenca, solicitacao);
-                        //jucepsCnaeProcesso.add(jucespCnaeProcesso);
                         repositoryCnae.save(jucespCnaeProcesso);
                         temAltoRisco = true;
                         
-                    } else{
+                    } /*else{
                         System.out.println(" mas não é alto risco");
-                    }
+                    }*/
                 }
 
+                //Quando encontra um cnae de alto risco, eles altera a situação de situação para alto risco
                 ESituacao situacao = temAltoRisco ? ESituacao.TEM_ALTO_RISCO : ESituacao.NAO_TEM_ALTO_RISCO;
                     aguardando.setDsObservacao(solicitacao.getSituacoesSolicitacao().getSituacaoSolicitacaoEntity().get(0).getDescricao());
                     aguardando.setIcSituacao(situacao);

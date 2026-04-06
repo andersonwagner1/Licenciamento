@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import br.com.prefeitura.licenciamento.main.ESituacao;
 import br.com.prefeitura.licenciamento.model.ProtocoloLicenciamento;
 
 @Repository
@@ -38,7 +39,7 @@ public abstract interface EmpresaLicenciamentoRepository extends JpaRepository<P
 	
 	
 	@Query(value = "select x from ProtocoloLicenciamento x where dtFiltro between CAST(:dtInicial as timestamp) and CAST(:dtFinal as timestamp) and x.icSituacao =:icSituacao"  )
-	public List<ProtocoloLicenciamento> listarProtocolos(@Param("dtInicial") Date dtInicial, @Param("dtFinal") Date dtFinal, @Param("icSituacao") String situacao);
+	public List<ProtocoloLicenciamento> listarProtocolos(@Param("dtInicial") Date dtInicial, @Param("dtFinal") Date dtFinal, @Param("icSituacao") ESituacao situacao);
 	
 	@Query(value = "select x from ProtocoloLicenciamento x where dtFiltro between CAST(:dtInicial as timestamp) and CAST(:dtFinal as timestamp) and x.icSituacao in ('CONCLUIDO','TEM_ALTO_RISCO')")
 	public List<ProtocoloLicenciamento> listarProtocolosQueTemAltoRisco(@Param("dtInicial") Date dtInicial, @Param("dtFinal") Date dtFinal);

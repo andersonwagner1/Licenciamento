@@ -2,12 +2,14 @@ package br.com.prefeitura.licenciamento.dto;
 
 import java.util.Date;
 
+import br.com.prefeitura.licenciamento.main.ESituacao;
+
 public class DtoFiltro {
 	private Date dtInicial;
 	private Date dtFinal;
 	private String nrProtocolo;
 	private String nrCnpj;
-	private String icSituacao;
+	private ESituacao icSituacao;
 
 	public Date getDtInicial() {
 		return dtInicial;
@@ -41,11 +43,11 @@ public class DtoFiltro {
 		this.nrCnpj = nrCnpj;
 	}
 
-	public String getIcSituacao() {
+	public ESituacao getIcSituacao() {
 		return icSituacao;
 	}
 
-	public void setIcSituacao(String icSituacao) {
+	public void setIcSituacao(ESituacao icSituacao) {
 		this.icSituacao = icSituacao;
 	}
 	

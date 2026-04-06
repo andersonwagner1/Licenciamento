@@ -12,7 +12,7 @@ import br.com.prefeitura.licenciamento.main.ESituacao;
 import br.com.prefeitura.licenciamento.model.Cnae;
 import br.com.prefeitura.licenciamento.model.JucespCnaeProcesso;
 import br.com.prefeitura.licenciamento.model.ProtocoloLicenciamento;
-
+@Deprecated
 public class GravarBanco {
 	private Session session = null;
 	private SessionFactory sessionFactory;

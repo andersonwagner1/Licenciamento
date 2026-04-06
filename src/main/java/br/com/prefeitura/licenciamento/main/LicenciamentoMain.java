@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import br.com.prefeitura.licenciamento.api.ApiCadastroInteressado;
 import br.com.prefeitura.licenciamento.api.ApiCadastroProcesso;
+import br.com.prefeitura.licenciamento.config.ObjectMapperConfig;
 import br.com.prefeitura.licenciamento.dao.CnaeDao;
 import br.com.prefeitura.licenciamento.dao.GravarBanco;
 import br.com.prefeitura.licenciamento.dto.SituacaoSolicitacaoEntity;
@@ -75,7 +76,7 @@ public class LicenciamentoMain {
     /** Carrega e verifica CNAEs aguardando carga */
     private void realizarCargaCnae() throws SQLException {
         CnaeDao dao = new CnaeDao();
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new ObjectMapperConfig();
         List<JucespCnaeProcesso> jucepsCnaeProcesso = new ArrayList<>();
 
         try {
@@ -158,7 +159,7 @@ public class LicenciamentoMain {
     private void cadastrarInteressados(String json) throws IOException, InterruptedException {
         ApiCadastroInteressado api = new ApiCadastroInteressado();
         InscricaoWs ws = new InscricaoWs();
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new ObjectMapperConfig();
 
         SolicitacaoLicencaDTO solicitacao = mapper.readValue(json, SolicitacaoLicencaDTO.class);
         String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCNPJ());
@@ -171,7 +172,9 @@ public class LicenciamentoMain {
         GravarBanco banco = new GravarBanco();
         ApiCadastroProcesso api = new ApiCadastroProcesso();
         InscricaoWs ws = new InscricaoWs();
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new ObjectMapperConfig();
+
+        
         List<JucespCnaeProcesso> cnaesAgurdandoParaGerar = banco.listarCnaesAguardandoParaCarregar();
         for (JucespCnaeProcesso processoCnae : cnaesAgurdandoParaGerar) {
             ProtocoloLicenciamento protocolo = banco.consultaSolicitacaoPorSituacao(processoCnae.getId().getIdSolicitacao());

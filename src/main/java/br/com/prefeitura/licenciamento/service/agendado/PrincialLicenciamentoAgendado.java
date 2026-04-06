@@ -1,6 +1,6 @@
 package br.com.prefeitura.licenciamento.service.agendado;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.SpringApplication;
+//import org.springframework.boot.SpringApplication;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -8,7 +8,7 @@ import br.com.prefeitura.licenciamento.service.ws.AbreProcessoSolar;
 import br.com.prefeitura.licenciamento.service.ws.ComunicaJucesp;
 import br.com.prefeitura.licenciamento.service.ws.TrataCnaeAltoRisco;
 
-import org.springframework.context.ApplicationContext;
+//import org.springframework.context.ApplicationContext;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -23,15 +23,17 @@ public class PrincialLicenciamentoAgendado {
     private boolean executando = false;
 
     //@Scheduled(cron = "*/30 * * * * *")
-    @Scheduled(initialDelay = 0, fixedRate = 300000)
+    @Scheduled(cron = "0 0 12 * * *")
+    //@Scheduled(initialDelay = 0, fixedRate = 300000)
     public void executarAgendado() throws SQLException, IOException, InterruptedException {
+        System.out.println("Iniciando as tarefas agendadas na data: " + java.time.LocalDateTime.now());
         if (executando) return;
-        try {
-            executando = true;
-            run();
-        } finally {
-            executando = false;
-        }
+            try {
+                executando = true;
+                run();
+            } finally {
+                executando = false;
+            }
     }
 
 
@@ -55,10 +57,13 @@ public class PrincialLicenciamentoAgendado {
      */
     public void run() throws SQLException, IOException, InterruptedException {
 
-        //GravarRegistroEmpresa gravarRegistroEmpresa = new GravarRegistroEmpresa();
+        System.out.println("✅ Rodando as 12 horas Iniciando execução agendada...");
         comunicaDadosJucesp.executar();
+        System.out.println("Iniciando a pesquisa por CNAEs de alto risco...");
         incluirCnaesAltoRisco.iniciarProcedimento();
-        abreProcessoSolar.iniciarProcedimento();
+        System.out.println("realizar a carga de processo no solar");
+        //abreProcessoSolar.iniciarProcedimento();
+        System.out.println("Execução agendada finalizada.");
        
     }
 }

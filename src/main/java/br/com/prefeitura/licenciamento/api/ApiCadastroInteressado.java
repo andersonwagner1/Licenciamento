@@ -81,6 +81,8 @@ public class ApiCadastroInteressado extends ApiCallSolar {
 
 	public boolean cadastrarInteressado(SolicitacaoLicencaDTO e, String[] dadosExtras) throws IOException, InterruptedException {
 
+        
+
 		 String[] partes = e.getSolicitante().getEmail().split("\\|");
 		 String email = partes[0];
 	        // Verifica se existe a segunda parte (o e-mail)
@@ -92,7 +94,8 @@ public class ApiCadastroInteressado extends ApiCallSolar {
         Map<String, Object> endereco = new HashMap<>();
         endereco.put("deBairro", e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getBairro());
         //if(e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().getComplementos().size()>0){
-        	endereco.put("deComplemento", e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getComplementos() +" " +  e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getComplementos());
+        //Removido o Complemento pois não sei como tratar isso, como é um campo não é importante estou ignorando por euqnanto	
+        endereco.put("deComplemento", "");//e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getComplementos() +" " +  e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getComplementos());
         //}
         endereco.put("deEmail", email);
         endereco.put("nmLogradouro", e.getEstabelecimento().getEnderecosViabilidade().getEnderecoViabilidade().get(0).getLogradouro());

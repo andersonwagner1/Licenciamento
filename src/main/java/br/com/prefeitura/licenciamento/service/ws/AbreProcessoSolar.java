@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.type.LogicalType;
 
 import br.com.prefeitura.licenciamento.api.ApiCadastroInteressado;
 import br.com.prefeitura.licenciamento.api.ApiCadastroProcesso;
+import br.com.prefeitura.licenciamento.config.ObjectMapperConfig;
 import br.com.prefeitura.licenciamento.dto.SolicitacaoLicencaDTO;
 import br.com.prefeitura.licenciamento.main.ETipoAcao;
 import br.com.prefeitura.licenciamento.model.Cnae;
@@ -49,10 +50,10 @@ public class AbreProcessoSolar {
        // GravarBanco banco = new GravarBanco();
         ApiCadastroProcesso api = new ApiCadastroProcesso();
         InscricaoWs ws = new InscricaoWs();
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new ObjectMapperConfig();
          // 1. Configuração de Coerção (A solução para o erro atual)
         // Isso diz: "Sempre que encontrar uma String VAZIA para qualquer tipo de POJO, transforme em NULL"
-        mapper.coercionConfigFor(LogicalType.POJO)
+       /* mapper.coercionConfigFor(LogicalType.POJO)
               .setCoercion(CoercionInputShape.EmptyString, CoercionAction.AsNull);
         
         // 2. Aceita objeto único onde deveria ser lista (Redesim style)
@@ -62,7 +63,7 @@ public class AbreProcessoSolar {
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         
         // 4. Suporte para as datas do Java 8+
-        mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
+        mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());*/
 
 
         List<JucespCnaeProcesso> cnaesAgurdandoParaGerar = repositoryProtocoloJuscespCnae.listarCnaesAguardandoParaCarregar();        
@@ -74,6 +75,8 @@ public class AbreProcessoSolar {
 
             String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCNPJ());
             Cnae cnae = obterOuCriarCnae(solicitacao, processoCnae.getId().getCdCnae());
+
+           
             
             //Realizar a pesquisa se exoste processo eletronioco cadastrado com registro anteriores ao atual
             List<JucespCnaeProcesso> historico = repositoryProtocoloJuscespCnae.buscarCnaesAnteriores(processoCnae.getId().getCdCnae(), solicitacao.getCNPJ(), protocolo.getId().toString());
@@ -91,9 +94,9 @@ public class AbreProcessoSolar {
             //verifica se não existe outro protocolo cnae aberto
             List<JucespCnaeProcesso> existeProtocoloJaAberto = repositoryProtocoloJuscespCnae.verificarDuplicidade(processoCnae.getId().getCdCnae(), solicitacao.getCNPJ(), protocolo.getId().toString(), dataCorte);
             //List<JucespCnaeProcesso> existeProtocoloJaAberto = banco.verificarSeHouveAlgumaOutraSolicitacaoComMesmoCnae(processoCnae.getId().getCdCnae(), solicitacao.getCNPJ(), protocolo.getId());
-            System.out.println();
-            System.out.println("ESTOU AQUI 0" + existeProtocoloJaAberto.size());
-            if(existeProtocoloJaAberto.size() > 0){
+           // System.out.println();
+            //System.out.println("ESTOU AQUI 0" + existeProtocoloJaAberto.size());
+            if(existeProtocoloJaAberto.size() > 0) {
             	processoCnae.setIcTipoAcao(ETipoAcao.DUPLICADO);
             	processoCnae.setDsNumeroProcesso(existeProtocoloJaAberto.get(0).getDsNumeroProcesso() == null ? protocolo.getNrProtocolo() : existeProtocoloJaAberto.get(0).getId().getIdSolicitacao() + " - " + existeProtocoloJaAberto.get(0).getDsNumeroProcesso());
             	repositoriaLicenciamento.save(protocolo); //lembrando que o processoCnae esta na memoria;
@@ -120,7 +123,7 @@ public class AbreProcessoSolar {
             		
             		String email = emails.length == 2 ? emails[0] : emails[1];
             		
-            		cadastrarInteressados(protocolo.getJson());
+            		cadastrarInteressados(protocolo.getJson(), protocolo);
             		numeroProcesso = api.cadastrarProcessoVigilancia(
             				historico.isEmpty(),
             				solicitacao.getProtocoloViabilidade(),
@@ -142,29 +145,18 @@ public class AbreProcessoSolar {
     }
 
 
-     private void cadastrarInteressados(String json) throws IOException, InterruptedException {
+     private void cadastrarInteressados(String json, ProtocoloLicenciamento protocolo) throws IOException, InterruptedException {
         ApiCadastroInteressado api = new ApiCadastroInteressado();
         InscricaoWs ws = new InscricaoWs();
-        ObjectMapper mapper = new ObjectMapper();
-         // 1. Configuração de Coerção (A solução para o erro atual)
-        // Isso diz: "Sempre que encontrar uma String VAZIA para qualquer tipo de POJO, transforme em NULL"
-        mapper.coercionConfigFor(LogicalType.POJO)
-              .setCoercion(CoercionInputShape.EmptyString, CoercionAction.AsNull);
-        
-        // 2. Aceita objeto único onde deveria ser lista (Redesim style)
-        mapper.enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
-        
-        // 3. Ignora campos que você não mapeou
-        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        
-        // 4. Suporte para as datas do Java 8+
-        mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
-
-     
-        
+        ObjectMapper mapper = new ObjectMapperConfig();
 
         SolicitacaoLicencaDTO solicitacao = mapper.readValue(json, SolicitacaoLicencaDTO.class);
+        
+        //Realizado o cadastro
         String[] dadosExtras = ws.consultaEmpresaAbacoPorCnpj(solicitacao.getCNPJ());
+        if(dadosExtras[0].isEmpty() && dadosExtras[1].isEmpty()) {
+        	dadosExtras[0] = protocolo.getDsRazaoSocial();
+        }
 
         api.cadastrarInteressado(solicitacao, dadosExtras);
     }
